@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Class Vision - Attendance Management System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-graduation-cap"></i>
+                <span>Class Vision</span>
+            </div>
+            <div class="nav-menu">
+                <a href="#dashboard" class="nav-link active" data-section="dashboard">
+                    <i class="fas fa-tachometer-alt"></i>
+                    Dashboard
+                </a>
+                <a href="#register" class="nav-link" data-section="register">
+                    <i class="fas fa-user-plus"></i>
+                    Register Student
+                </a>
+                <a href="#attendance" class="nav-link" data-section="attendance">
+                    <i class="fas fa-camera"></i>
+                    Take Attendance
+                </a>
+                <a href="#view" class="nav-link" data-section="view">
+                    <i class="fas fa-chart-bar"></i>
+                    View Records
+                </a>
+            </div>
+            <div class="nav-toggle">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="section active">
+            <div class="container">
+                <div class="section-header">
+                    <h1>Dashboard</h1>
+                    <p>Welcome to Class Vision Attendance Management System</p>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="total-students">0</h3>
+                            <p>Total Students</p>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-calendar-check"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="today-attendance">0</h3>
+                            <p>Today's Attendance</p>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-book"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="total-subjects">0</h3>
+                            <p>Active Subjects</p>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-percentage"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="attendance-rate">0%</h3>
+                            <p>Average Attendance</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="chart-container">
+                        <h3>Attendance Overview</h3>
+                        <canvas id="attendanceChart"></canvas>
+                    </div>
+                    
+                    <div class="recent-activity">
+                        <h3>Recent Activity</h3>
+                        <div class="activity-list" id="activity-list">
+                            <!-- Activity items will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Register Student Section -->
+        <section id="register" class="section">
+            <div class="container">
+                <div class="section-header">
+                    <h1>Register New Student</h1>
+                    <p>Add a new student to the system by capturing their face</p>
+                </div>
+                
+                <div class="register-form-container">
+                    <div class="form-card">
+                        <form id="register-form" class="register-form">
+                            <div class="form-group">
+                                <label for="enrollment">Enrollment Number</label>
+                                <input type="text" id="enrollment" name="enrollment" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="student-name">Student Name</label>
+                                <input type="text" id="student-name" name="studentName" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="subject">Subject</label>
+                                <input type="text" id="subject" name="subject" placeholder="e.g., Mathematics, Physics">
+                            </div>
+                            
+                            <div class="form-actions">
+                                <button type="button" id="start-camera-btn" class="btn btn-primary">
+                                    <i class="fas fa-camera"></i>
+                                    Start Camera
+                                </button>
+                                <button type="submit" id="register-btn" class="btn btn-success" disabled>
+                                    <i class="fas fa-user-plus"></i>
+                                    Register Student
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <div class="camera-card">
+                        <div class="camera-container">
+                            <video id="camera-feed" autoplay muted></video>
+                            <canvas id="capture-canvas" style="display: none;"></canvas>
+                            <div class="camera-overlay">
+                                <div class="face-guide"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="camera-controls">
+                            <button id="capture-btn" class="btn btn-secondary" disabled>
+                                <i class="fas fa-camera"></i>
+                                Capture Images
+                            </button>
+                            <button id="train-btn" class="btn btn-warning" disabled>
+                                <i class="fas fa-brain"></i>
+                                Train Model
+                            </button>
+                        </div>
+                        
+                        <div class="progress-container">
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="capture-progress"></div>
+                            </div>
+                            <span class="progress-text" id="progress-text">Ready to capture</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Take Attendance Section -->
+        <section id="attendance" class="section">
+            <div class="container">
+                <div class="section-header">
+                    <h1>Take Attendance</h1>
+                    <p>Mark attendance using face recognition</p>
+                </div>
+                
+                <div class="attendance-container">
+                    <div class="attendance-form">
+                        <div class="form-group">
+                            <label for="attendance-subject">Subject</label>
+                            <select id="attendance-subject" name="subject" required>
+                                <option value="">Select Subject</option>
+                                <!-- Options will be populated by JavaScript -->
+                            </select>
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button id="start-attendance-btn" class="btn btn-primary">
+                                <i class="fas fa-play"></i>
+                                Start Attendance
+                            </button>
+                            <button id="stop-attendance-btn" class="btn btn-danger" disabled>
+                                <i class="fas fa-stop"></i>
+                                Stop Attendance
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="attendance-camera">
+                        <div class="camera-container">
+                            <video id="attendance-camera-feed" autoplay muted></video>
+                            <div class="attendance-overlay">
+                                <div class="recognition-box" id="recognition-box"></div>
+                                <div class="attendance-status" id="attendance-status">
+                                    <i class="fas fa-search"></i>
+                                    <span>Looking for faces...</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="attendance-list">
+                            <h3>Marked Attendance</h3>
+                            <div class="attendance-items" id="attendance-items">
+                                <!-- Attendance items will be populated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- View Records Section -->
+        <section id="view" class="section">
+            <div class="container">
+                <div class="section-header">
+                    <h1>View Attendance Records</h1>
+                    <p>Analyze and export attendance data</p>
+                </div>
+                
+                <div class="records-container">
+                    <div class="filters-card">
+                        <h3>Filters</h3>
+                        <div class="filter-group">
+                            <label for="record-subject">Subject</label>
+                            <select id="record-subject" name="subject">
+                                <option value="">All Subjects</option>
+                                <!-- Options will be populated by JavaScript -->
+                            </select>
+                        </div>
+                        
+                        <div class="filter-group">
+                            <label for="date-range">Date Range</label>
+                            <input type="date" id="start-date" name="startDate">
+                            <input type="date" id="end-date" name="endDate">
+                        </div>
+                        
+                        <div class="filter-actions">
+                            <button id="load-records-btn" class="btn btn-primary">
+                                <i class="fas fa-search"></i>
+                                Load Records
+                            </button>
+                            <button id="export-btn" class="btn btn-success">
+                                <i class="fas fa-download"></i>
+                                Export CSV
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="records-table-container">
+                        <div class="table-header">
+                            <h3>Attendance Records</h3>
+                            <div class="table-actions">
+                                <input type="text" id="search-records" placeholder="Search students...">
+                            </div>
+                        </div>
+                        
+                        <div class="table-wrapper">
+                            <table class="records-table" id="records-table">
+                                <thead>
+                                    <tr>
+                                        <th>Enrollment</th>
+                                        <th>Name</th>
+                                        <th>Subject</th>
+                                        <th>Date</th>
+                                        <th>Time</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="records-tbody">
+                                    <!-- Records will be populated by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <div class="pagination" id="pagination">
+                            <!-- Pagination will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay">
+        <div class="loading-spinner">
+            <div class="spinner"></div>
+            <p id="loading-text">Processing...</p>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Scripts -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

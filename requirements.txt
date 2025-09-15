@@ -1,0 +1,12 @@
+numpy
+opencv-contrib-python
+opencv-python
+openpyxl
+pandas
+pillow
+pyttsx3
+flask
+flask-cors
+werkzeug
+supabase
+python-dotenv
